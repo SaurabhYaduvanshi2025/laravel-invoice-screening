@@ -15,17 +15,20 @@ use Illuminate\Support\Facades\Gate;
 class InvoiceController extends Controller
 {
     public function index(Request $request): JsonResponse
-    {
-        $invoices = Invoice::query()
-            ->where('user_id', $request->user()->id)
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
-            ->with('user:id,name')
-            ->withCount('items')
-            ->latest()
-            ->paginate(15);
+{
+    $invoices = Invoice::query()
+        ->where('user_id', $request->user()->id)
+        ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+        ->with('user:id,name')
+        ->withCount('items')
+        ->latest()
+        ->get();
 
-        return response()->json($invoices);
-    }
+    return response()->json([
+        'total' => $invoices->count(),
+        'data' => $invoices,
+    ]);
+}
 
     public function show(Invoice $invoice): JsonResponse
     {
